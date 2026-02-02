@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import Landing from './components/Landing';
 import ChatRoom from './components/ChatRoom';
 import './index.css';
@@ -21,6 +22,7 @@ function App() {
       ) : (
         <Landing onStart={handleStart} />
       )}
+      <Analytics />
     </div>
   );
 }
