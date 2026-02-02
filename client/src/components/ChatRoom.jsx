@@ -3,7 +3,8 @@ import io from 'socket.io-client';
 import SimplePeer from 'simple-peer';
 
 // In production, replace with actual URL or use proxy
-const SERVER_URL = 'http://localhost:5001';
+// In production, use environment variable. Fallback to localhost for dev.
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:5001';
 
 const ChatRoom = ({ mode, onStop }) => {
     const [messages, setMessages] = useState([]);
