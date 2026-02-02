@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import Landing from './components/Landing';
 import ChatRoom from './components/ChatRoom';
 import './index.css';
@@ -21,6 +22,7 @@ function App() {
       ) : (
         <Landing onStart={handleStart} />
       )}
+      <SpeedInsights />
     </div>
   );
 }
