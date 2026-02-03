@@ -3,14 +3,19 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 
+const xss = require('xss');
+
 const app = express();
 app.use(cors());
 
 const server = http.createServer(app);
 
+// Use Env Var for Client URL in production, fallback to * for dev
+const CLIENT_URL = process.env.CLIENT_URL || "*";
+
 const io = new Server(server, {
     cors: {
-        origin: "*", // Allow all origins for simplicity in dev
+        origin: CLIENT_URL, 
         methods: ["GET", "POST"]
     }
 });
@@ -22,6 +27,7 @@ const waitingUsers = {
 };
 const partners = {}; // Map socket.id -> partner.id
 const userModes = {}; // Map socket.id -> 'text' | 'video'
+const messageTimestamps = {}; // Map socket.id -> lastTimestamp
 
 // Moderation Storage
 const reports = {}; // Map IP -> { count: number, timestamp: number }
@@ -94,7 +100,23 @@ io.on('connection', (socket) => {
 
     socket.on('send-message', (data) => {
         const { target, message } = data;
-        io.to(target).emit('receive-message', { sender: socket.id, message });
+
+        // 1. Rate Limiting (Anti-Spam)
+        const now = Date.now();
+        const lastTime = messageTimestamps[socket.id] || 0;
+        if (now - lastTime < 300) { // 300ms limit
+            console.log(`Spam detected from ${socket.id}`);
+            return; // Ignore spam
+        }
+        messageTimestamps[socket.id] = now;
+
+        // 2. Input Sanitization (XSS)
+        const sanitizedMessage = xss(message);
+
+        // Sanity check: don't send empty messages after stripping
+        if (!sanitizedMessage.trim()) return;
+
+        io.to(target).emit('receive-message', { sender: socket.id, message: sanitizedMessage });
     });
 
     socket.on('skip', (targetId) => {
@@ -156,6 +178,7 @@ io.on('connection', (socket) => {
         
         // Remove from modes
         delete userModes[socket.id];
+        delete messageTimestamps[socket.id]; // Cleanup timestamp
         broadcastUserCount();
         
         const partnerId = partners[socket.id];
