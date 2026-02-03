@@ -52,3 +52,18 @@ We will deploy the **Backend** to **Render** (Free Web Service) and the **Fronte
 
 **Note on Video Chat**:
 In production, browsers blocked camera access on HTTP. Render and Vercel provide **HTTPS** by default, so your camera permissions will work perfectly!
+
+## Part 4: Prevent Sleep Mode (Optional)
+
+Since Render's free tier sleeps after 15 minutes, you can use **UptimeRobot** to keep it awake.
+
+1.  Go to [uptimerobot.com](https://uptimerobot.com/) and Sign Up (Free).
+2.  Click **"Add New Monitor"**.
+3.  Settings:
+    *   **Monitor Type**: HTTP(s)
+    *   **Friendly Name**: Ditto Backend
+    *   **URL (or IP)**: Your Render URL (e.g., `https://ditto-backend-xyz.onrender.com/`) - *Must include the trailing slash!*
+    *   **Monitoring Interval**: 5 minutes (or 10 minutes).
+4.  Click **"Create Monitor"**.
+
+Now UptimeRobot will ping your server regularly, keeping it awake!

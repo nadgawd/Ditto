@@ -20,6 +20,11 @@ const io = new Server(server, {
     }
 });
 
+// Health Check for UptimeRobot
+app.get('/', (req, res) => {
+    res.send('Ditto Server is Running');
+});
+
 // Store waiting users per mode
 const waitingUsers = {
     text: null,
